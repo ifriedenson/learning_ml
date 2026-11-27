@@ -1,14 +1,7 @@
-XOR = (
-    (0,0,0),
-    (0,1,	1),
-    (1,0,1),
-    (1,1,0)
-)
 
 import numpy as np
 from datastuff import *
 # start with current w and b
-learning_rate = .01
 
 def y_Hat_calculate(w1, x1, b1):
     z = w1*x1+b1
@@ -24,7 +17,48 @@ def squared_error(yHat, y):
     squared_error = np.square(error)
     return squared_error
 
-w1 = 0
+
+learning_rate = .01
+
+
+data = XOR
+
+new_ax1_bx1_w = 1
+new_ax2_bx1_w = 1
+new_ax1_bx2_w =1
+new_ax2_bx2_w =1
+
+new_bx1_b = 1
+new_bx2_b = 1
+
+new_bx1_cx1_w = 1
+new_bx2_cx1_w = 1
+new_cx1_b = 1
+
+
+for ax1, ax2, cx1 in data:
+    ax1_bx1_w = new_ax1_bx1_w
+    ax2_bx1_w = new_ax2_bx1_w
+    ax1_bx2_w = new_ax1_bx2_w
+    ax2_bx2_w = new_ax2_bx2_w
+
+    bx1_b = new_bx1_b
+    bx2_b = new_bx2_b
+
+    bx1_cx1_w = new_bx1_cx1_w
+    bx2_cx1_w = new_bx2_cx1_w
+    cx1_b = new_cx1_b
+
+    bx1_z = ax1 * ax1_bx1_w + ax2 * ax2_bx1_w + bx1_b
+
+    bx2_z = ax1 * ax1_bx2_w + ax2 * ax2_bx2_w + bx2_b
+
+    bx1 = sigmoid(bx1_z)
+    bx2 = sigmoid(bx2_z)
+
+    cx1_z = bx1 * bx1_cx1_w + bx1 * bx2_cx1_w + cx1_b
+    cx1 = sigmoid(cx1_z)
+
 b1  = 0
 w2 = 0
 
@@ -34,7 +68,6 @@ nw2 = 0.1
 
 epochs = 0
 
-data = sigmoidclass
 
 # while abs(new_w1 - w1) > 0.0001 and abs(new_b1 - b1) >0.0001:\
 while epochs < 100000:
