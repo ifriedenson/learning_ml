@@ -12,21 +12,15 @@ def squared_error(yHat, y):
 
 #set random weights and biases
 
-rng = np.random.default_rng(0)
-
-
-new_ax1_bx1_w = rng.normal(0, 0.5)
-new_ax2_bx1_w = rng.normal(0, 0.5)
-new_ax1_bx2_w = rng.normal(0, 0.5)
-new_ax2_bx2_w = rng.normal(0, 0.5)
-
-new_bx1_b = rng.normal(0, 0.5)
-new_bx2_b = rng.normal(0, 0.5)
-
-new_bx1_cx1_w = rng.normal(0, 0.5)
-new_bx2_cx1_w = rng.normal(0, 0.5)
-new_cx1_b = rng.normal(0, 0.5)
-
+ax2_bx1_w = np.random.random()
+ax1_bx2_w = np.random.random()
+ax2_bx2_w = np.random.random()
+ax1_bx1_w = np.random.random()
+bx1_b = np.random.random()
+bx2_b = np.random.random()
+bx1_cx1_w = np.random.random()
+bx2_cx1_w = np.random.random()
+cx1_b = np.random.random()
 
 
 #set initial data
@@ -38,18 +32,6 @@ learning_rate = .10
 while epochs < 100000:
     loss = 0
     #set the weights and biases to the new weights and biases
-    ax1_bx1_w = new_ax1_bx1_w
-    ax2_bx1_w = new_ax2_bx1_w
-    ax1_bx2_w = new_ax1_bx2_w
-    ax2_bx2_w = new_ax2_bx2_w
-
-    bx1_b = new_bx1_b
-    bx2_b = new_bx2_b
-
-    bx1_cx1_w = new_bx1_cx1_w
-    bx2_cx1_w = new_bx2_cx1_w
-    cx1_b = new_cx1_b
-
     # reset data
     datasize = 0
     total_squared_error = 0
@@ -80,20 +62,28 @@ while epochs < 100000:
         cx1 = sigmoid(cx1_z)
 
         total_squared_error += squared_error(cx1, cx1_actual)
+        loss_g = 2*(cx1 - cx1_actual)
+        sigmoid_g_c = sigmoid(cx1_z)*(1-sigmoid(cx1_z))
+        b1_term_g  = bx1_cx1_w * sigmoid(bx1_z) * (1- sigmoid(bx1_z))
+        b2_term_g = bx2_cx1_w * sigmoid(bx2_z) * (1- sigmoid(bx2_z))
+        c_term_g = sigmoid_g_c * loss_g
+
+        c_term_g_times_b1_term_g = c_term_g * b1_term_g
+        c_term_g_times_b2_term_g = c_term_g * b2_term_g
 
     #calculate gradients per point and add them to the total gradients
-        gT_ax1_bx1_w += (2*(cx1-cx1_actual)) * ((e**(-cx1_z))/(1+e**(-cx1_z))**2) * (bx1_cx1_w) * (e**(-bx1_z))/((1+e**(-bx1_z))**2) * ax1
-        gT_ax2_bx1_w += (2*(cx1-cx1_actual)) * ((e**(-cx1_z))/(1+e**(-cx1_z))**2) * (bx1_cx1_w) * (e**(-bx1_z))/((1+e**(-bx1_z))**2) * ax2
-        gT_ax1_bx2_w += (2*(cx1-cx1_actual)) * ((e**(-cx1_z))/(1+e**(-cx1_z))**2) * (bx2_cx1_w) * (e**(-bx2_z))/((1+e**(-bx2_z))**2) * ax1
-        gT_ax2_bx2_w += (2*(cx1-cx1_actual)) * ((e**(-cx1_z))/(1+e**(-cx1_z))**2) * (bx2_cx1_w) * (e**(-bx2_z))/((1+e**(-bx2_z))**2) * ax2
+        gT_ax1_bx1_w += c_term_g_times_b1_term_g * ax1
+        gT_ax2_bx1_w += c_term_g_times_b1_term_g * ax2
+        gT_ax1_bx2_w += c_term_g_times_b2_term_g * ax1
+        gT_ax2_bx2_w += c_term_g_times_b2_term_g * ax2
 
-        gT_bx1_b     += (2*(cx1-cx1_actual)) * ((e**(-cx1_z))/(1+e**(-cx1_z))**2) * (bx1_cx1_w) * (e**(-bx1_z))/((1+e**(-bx1_z))**2)
-        gT_bx2_b     += (2*(cx1-cx1_actual)) * ((e**(-cx1_z))/(1+e**(-cx1_z))**2) * (bx2_cx1_w) * (e**(-bx2_z))/((1+e**(-bx2_z))**2)
+        gT_bx1_b     += c_term_g_times_b1_term_g
+        gT_bx2_b     += c_term_g_times_b2_term_g
 
-        gT_bx1_cx1_w += (2*(cx1-cx1_actual)) * ((e**(-cx1_z))/(1+e**(-cx1_z))**2) * (bx1)
-        gT_bx2_cx1_w += (2*(cx1-cx1_actual)) * ((e**(-cx1_z))/(1+e**(-cx1_z))**2) * (bx2)
+        gT_bx1_cx1_w += c_term_g * (bx1)
+        gT_bx2_cx1_w += c_term_g * (bx2)
 
-        gT_cx1_b += (2*(cx1-cx1_actual)) * ((e**(-cx1_z))/(1+e**(-cx1_z))**2)
+        gT_cx1_b += c_term_g
 
 
         datasize += 1
@@ -114,19 +104,19 @@ while epochs < 100000:
 
     #calculate new gradients based on averages
 
-    new_ax1_bx1_w = ax1_bx1_w - gA_ax1_bx1_w * learning_rate
-    new_ax1_bx1_w = ax1_bx1_w - gA_ax1_bx1_w * learning_rate
-    new_ax2_bx1_w = ax2_bx1_w - gA_ax2_bx1_w * learning_rate
-    new_ax1_bx2_w = ax1_bx2_w - gA_ax1_bx2_w * learning_rate
-    new_ax2_bx2_w = ax2_bx2_w - gA_ax2_bx2_w * learning_rate
+    ax1_bx1_w = ax1_bx1_w - gA_ax1_bx1_w * learning_rate
+    ax1_bx1_w = ax1_bx1_w - gA_ax1_bx1_w * learning_rate
+    ax2_bx1_w = ax2_bx1_w - gA_ax2_bx1_w * learning_rate
+    ax1_bx2_w = ax1_bx2_w - gA_ax1_bx2_w * learning_rate
+    ax2_bx2_w = ax2_bx2_w - gA_ax2_bx2_w * learning_rate
 
-    new_bx1_b = bx1_b - gA_bx1_b * learning_rate
-    new_bx2_b = bx2_b - gA_bx2_b * learning_rate
+    bx1_b = bx1_b - gA_bx1_b * learning_rate
+    bx2_b = bx2_b - gA_bx2_b * learning_rate
 
-    new_bx1_cx1_w = bx1_cx1_w - gA_bx1_cx1_w * learning_rate
-    new_bx2_cx1_w = bx2_cx1_w - gA_bx2_cx1_w * learning_rate
+    bx1_cx1_w = bx1_cx1_w - gA_bx1_cx1_w * learning_rate
+    bx2_cx1_w = bx2_cx1_w - gA_bx2_cx1_w * learning_rate
 
-    new_cx1_b = cx1_b - gA_cx1_b * learning_rate
+    cx1_b = cx1_b - gA_cx1_b * learning_rate
 
     #print loss
     loss = total_squared_error/datasize
@@ -136,19 +126,5 @@ while epochs < 100000:
 
 
 
-#
-
-ax1_bx1_w = new_ax1_bx1_w
-ax2_bx1_w = new_ax2_bx1_w
-ax1_bx2_w = new_ax1_bx2_w
-ax2_bx2_w = new_ax2_bx2_w
-
-bx1_b = new_bx1_b
-bx2_b = new_bx2_b
-
-bx1_cx1_w = new_bx1_cx1_w
-bx2_cx1_w = new_bx2_cx1_w
-
-cx1_b = new_cx1_b
 
 print(f"ax1_bx1_w= {ax1_bx1_w}, ax2_bx1_w= {ax2_bx1_w}, ax1_bx2_w= {ax1_bx2_w}, ax2_bx2_w:={ax2_bx2_w} bx1_b= {bx1_b}, bx2_b= {bx2_b}, bx1_cx1_w= {bx1_cx1_w}, bx2_cx1_w= {bx2_cx1_w}, cx1_b= {cx1_b}, epochs= {epochs}, loss= {loss}, learning_rate = {learning_rate}")
